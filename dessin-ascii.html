@@ -209,7 +209,7 @@ body.block-touch{touch-action:none;}
   <button id="btnText" onclick="setTool('text')">Texte libre</button>
   <button id="btnEdit" onclick="setTool('edit')">Édition</button>
   |
-  <button id="btnFill" onclick="setTool('fill')">Remplir</button>
+  <button id="btnFill" data-action="setToolFill" class="multitouchbtn">Remplir</button>
   <input type="text" id="fillChar" value="#" maxlength="1">
   |
   <button id="btnErase" onclick="setTool('erase')">Gomme</button>
@@ -361,6 +361,7 @@ function setToolCopy(){ setTool("copy"); }
 function setToolClipboard(){ setTool("clipboard"); }
 function setToolFlipH(){ setTool("fliph"); }
 function setToolFlipV(){ setTool("flipv"); }
+function setToolFill(){ setTool("fill"); }
 /* EXPORT / IMPORT */
 function exportTextReturn() {
     return view.value;
