@@ -75,9 +75,7 @@
   <button id="copyoutput">Copier</button>
   <br>
   <textarea wrap="off" id="output" class="texte"></textarea>
-  <div id="stats">
-  Caractères : 0, Mots : 0, Lignes : 0
-  </div>
+  <div id="stats">Lignes : 0, Mots : 0, Caractères : 0</div>
 </div>
 <script src="outils.js"></script>
 <script src="libs/jszip.min.js"></script>
@@ -136,9 +134,9 @@ function updateStats(text) {
         ? 0
         : text.split(/\r?\n/).length;
     document.getElementById("stats").innerHTML =
-        "Caractères : " + chars +
+        "Lignes : " + lines +
         ", Mots : " + words +
-        ", Lignes : " + lines;
+        ", Caractères : " + chars;
 }
 /* TRANSFORMATION */
 function appliquerTransformations() {
