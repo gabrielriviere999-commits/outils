@@ -2759,7 +2759,6 @@ function commitPixelSelection(x, y){
 canvas.addEventListener("contextmenu",function(e){e.preventDefault();e.stopPropagation();return false;});
 canvas.addEventListener("touchstart",function(e){if(e.cancelable){e.preventDefault();}},{passive:false});
 canvas.onpointerdown = function(e){
-    if(currentTool !== "text" && e.cancelable){e.preventDefault();}
     var p = getPos(e);
     if(e.pointerType === "touch"){
         showLoupe(e);
