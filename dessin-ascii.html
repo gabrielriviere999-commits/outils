@@ -584,21 +584,13 @@ function drawRectangle(x1, y1, x2, y2, forcedStyle) {
     }
     render();
 }
-document.getElementById("lineChar").oninput = function(){
-    if (isDown) refreshPreview(lastMoveX, lastMoveY);
-};
-document.getElementById("rectChar").oninput = function(){
-    if (isDown) refreshPreview(lastMoveX, lastMoveY);
-};
-document.getElementById("ellipseChar").oninput = function(){
-    if (isDown) refreshPreview(lastMoveX, lastMoveY);
-};
+document.getElementById("lineChar").oninput = function(){if (isDown) refreshPreview(lastMoveX, lastMoveY);};
+document.getElementById("rectChar").oninput = function(){if (isDown) refreshPreview(lastMoveX, lastMoveY);};
+document.getElementById("ellipseChar").oninput = function(){if (isDown) refreshPreview(lastMoveX, lastMoveY);};
 var radios = document.querySelectorAll('input[name="rectModeRadio"]');
 for (var i = 0; i < radios.length; i++) {
     radios[i].onchange = function() {
-        if (isDown) {
-            refreshPreview(lastMoveX, lastMoveY);
-        }
+        if (isDown) {refreshPreview(lastMoveX, lastMoveY);}
     };
 }
 /* ELLIPSE */
@@ -652,20 +644,14 @@ function captureSelectionGeneric(x1, y1, x2, y2, eraseOriginal) {
         for (x = xMin; x <= xMax; x++) {
             ensureCell(x, y);
             moveSelection.data[y - yMin].push(safeGet(x, y));
-            if (eraseOriginal) {
-                grid[y][x] = " ";
-            }
+            if (eraseOriginal) {grid[y][x] = " ";}
         }
     }
     render();
     tempGrid = copyGrid(grid);
 }
-function captureSelection(x1, y1, x2, y2) {
-    captureSelectionGeneric(x1, y1, x2, y2, true);
-}
-function captureSelectionCopy(x1, y1, x2, y2) {
-    captureSelectionGeneric(x1, y1, x2, y2, false);
-}
+function captureSelection(x1, y1, x2, y2) {captureSelectionGeneric(x1, y1, x2, y2, true);}
+function captureSelectionCopy(x1, y1, x2, y2) {captureSelectionGeneric(x1, y1, x2, y2, false);}
 function flipSelection(horizontal) {
     if (!moveSelection) return;
     var data = moveSelection.data;
@@ -709,9 +695,7 @@ function flipSelection(horizontal) {
         destY = moveSelection.y;
         // effacer l'ancienne sélection
         for (y = 0; y < h; y++) {
-            for (x = 0; x < w; x++) {
-                safeSet(destX + x, destY + y, " ");
-            }
+            for (x = 0; x < w; x++) {safeSet(destX + x, destY + y, " ");}
         }
     }
     for (y = 0; y < h; y++) {
@@ -796,14 +780,12 @@ function copySelectionToClipboard(x1, y1, x2, y2) {
     var x, y;
     for (y = yMin; y <= yMax; y++) {
         var line = "";
-        for (x = xMin; x <= xMax; x++) {
-            line += safeGet(x, y);
-        }
+        for (x = xMin; x <= xMax; x++) {line += safeGet(x, y);}
         // retire les espaces de fin
         line = line.replace(/\s+$/, "");
         txt += line;
         if (y < yMax)
-            txt += "\n";
+        txt += "\n";
     }
     var temp = document.createElement("textarea");
     temp.value = txt;
@@ -1014,9 +996,7 @@ document.addEventListener("mousemove", function(e) {
     view.onmousemove(e);
 });
 document.addEventListener("mouseup", function(e) {
-    if (isDown) {
-        view.onmouseup(e);
-    }
+    if (isDown) {view.onmouseup(e);}
 });
 view.onmouseup = function(e) {
     if (tool === "edit") return;
@@ -1045,8 +1025,8 @@ view.onmouseup = function(e) {
     }
     if (tool === "move") {
         if (moveMode === 0) {
-			grid = copyGrid(tempGrid);
-			render();
+            grid = copyGrid(tempGrid);
+            render();
             captureSelection(startX, startY, pos.x, pos.y);
             moveMode = 1;
             clearShapeInfo();
@@ -1055,8 +1035,8 @@ view.onmouseup = function(e) {
     }
     if (tool === "copy") {
         if (copyMode === 0) {
-			grid = copyGrid(tempGrid);
-			render();
+            grid = copyGrid(tempGrid);
+            render();
             captureSelectionCopy(startX, startY, pos.x, pos.y);
             copyMode = 1;
             clearShapeInfo();
@@ -1064,8 +1044,8 @@ view.onmouseup = function(e) {
         }
     }
     if (tool === "clipboard") {
-		grid = copyGrid(tempGrid);
-	    render();
+        grid = copyGrid(tempGrid);
+	      render();
         copySelectionToClipboard(startX, startY, pos.x, pos.y);
         clearShapeInfo();
         return;
@@ -1088,9 +1068,7 @@ view.onmouseup = function(e) {
 };
 var touchEnabled = true;
 var drawingTouchId = null;
-function enableTouchDrawing(enable) {
-    touchEnabled = enable;
-}
+function enableTouchDrawing(enable) {touchEnabled = enable;}
 view.addEventListener("touchstart", function(e) {
     if (!touchEnabled) return;
     e.preventDefault();
@@ -1145,9 +1123,7 @@ function updateShapeInfo(w, h) {
     var box = document.getElementById("shapeInfo");
     box.textContent = "l : " + w + ", h : " + h;
 }
-function clearShapeInfo() {
-    document.getElementById("shapeInfo").textContent = "l : 0, h : 0";
-}
+function clearShapeInfo() {document.getElementById("shapeInfo").textContent = "l : 0, h : 0";}
 /* CHANGER TAILLE DU TEXTE ZONE DE DESSIN */
 function applyZoomRange() {
     var size = document.getElementById("zoomRange").value;
@@ -1214,13 +1190,13 @@ function loadImageFile(input) {
 }
 var lastScaleValue = 100;
 function zoomImage(v) {
- lastScaleValue = v;
- img.style.transform = "scale(" + (v / 100) + ")";
+    lastScaleValue = v;
+    img.style.transform = "scale(" + (v / 100) + ")";
 }
 function resetImgScale() {
- lastScaleValue = 100;
- document.getElementById("imgScale").value = 100;
- img.style.transform = "scale(1)";
+    lastScaleValue = 100;
+    document.getElementById("imgScale").value = 100;
+    img.style.transform = "scale(1)";
 }
 // Image de fond
 var img = document.getElementById("bgImage");
@@ -1297,9 +1273,7 @@ function showloupe(clientX, clientY) {
         loupeCtx.msImageSmoothingEnabled = false;
         loupeCtx.clearRect(0, 0, 120, 120);
         loupeCtx.drawImage(img, sourceX, sourceY, sourceW, sourceH, 0, 0, 120, 120);
-    } else {
-        loupeCtx.clearRect(0, 0, 120, 120);
-    }
+    } else {loupeCtx.clearRect(0, 0, 120, 120);}
     /* TEXTE DE LA LOUPE */
     var loupeFontSize = 14;
     var loupeLineHeight = 14;
@@ -1314,31 +1288,19 @@ function showloupe(clientX, clientY) {
     var loupeHeight = 120;
     var loupeX = clientX - loupeWidth / 2;
     var loupeY = clientY - 145;
-    if (loupeX < 5) {
-        loupeX = 5;
-    }
-    if (loupeX + loupeWidth > window.innerWidth - 5) {
-        loupeX = window.innerWidth - loupeWidth - 5;
-    }
-    if (loupeY < 5) {
-        loupeY = clientY + 25;
-    }
+    if (loupeX < 5) {loupeX = 5;}
+    if (loupeX + loupeWidth > window.innerWidth - 5) {loupeX = window.innerWidth - loupeWidth - 5;}
+    if (loupeY < 5) {loupeY = clientY + 25;}
     loupe.style.left = loupeX + "px";
     loupe.style.top = loupeY + "px";
     loupe.style.display = "block";
 }
 document.getElementById("loupeEnabled").onchange = function() {
     if (this.checked) {
-        if (touchActive) {
-            showloupe(lastTouchX, lastTouchY);
-        }
-    } else {
-        hideloupe();
-    }
+        if (touchActive) {showloupe(lastTouchX, lastTouchY);}
+    } else {hideloupe();}
 };
-function hideloupe() {
-    loupe.style.display = "none";
-}
+function hideloupe() {loupe.style.display = "none";}
 /* PARTAGER */
 function shareDrawing() {
     var title = document.getElementById("shareTitle").value.trim();
@@ -1346,17 +1308,13 @@ function shareDrawing() {
         alert("Le partage n'est pas disponible sur ce navigateur.");
         return;
     }
-    if (!title) {
-        title = "dessin";
-    }
+    if (!title) {title = "dessin";}
     navigator.share({
         title: title,
         text: view.value
     }).catch(function(err) {
         // L'utilisateur a fermé le menu de partage
-        if (err.name !== "AbortError") {
-            console.error("Erreur de partage :", err);
-        }
+        if (err.name !== "AbortError") {console.error("Erreur de partage :", err);}
     });
 }
 /* EXPORT PNG */
