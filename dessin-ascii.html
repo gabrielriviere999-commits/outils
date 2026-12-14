@@ -73,7 +73,8 @@ body.block-touch{touch-action:none;}
           <input id="shareTitle" value="dessin" placeholder="Nom du fichier">
         </div>
       </div>
-    </div><hr>
+    </div>
+    <button onclick="downloadPNG()">Télécharger PNG</button><hr>
     <button data-action="closePopup" class="multitouchbtn">Fermer</button>
   </div>
   <button data-action="openOptionsPopup" class="multitouchbtn">Options</button>
@@ -1357,6 +1358,39 @@ function shareDrawing() {
             console.error("Erreur de partage :", err);
         }
     });
+}
+/* EXPORT PNG */
+function downloadPNG() {
+    var lines = view.value.split("\n");
+    var fontSize = parseInt(window.getComputedStyle(view).fontSize);
+    var fontFamily = "monospace";
+    var lineHeight = fontSize * 1.2;
+    // Calculer les dimensions
+    var maxWidth = 0;
+    var measureCanvas = document.createElement("canvas");
+    var measureCtx = measureCanvas.getContext("2d");
+    measureCtx.font = fontSize + "px " + fontFamily;
+    for (var i = 0; i < lines.length; i++) {
+        var width = measureCtx.measureText(lines[i]).width;
+        if (width > maxWidth) maxWidth = width;
+    }
+    var canvas = document.createElement("canvas");
+    canvas.width = Math.ceil(maxWidth) + 20;
+    canvas.height = Math.ceil(lines.length * lineHeight) + 20;
+    var ctx = canvas.getContext("2d");
+    // Fond transparent
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    // Style du texte
+    ctx.font = fontSize + "px " + fontFamily;
+    ctx.textBaseline = "top";
+    ctx.fillStyle = getComputedStyle(view).color;
+    // Dessiner chaque ligne
+    for (var i = 0; i < lines.length; i++) {ctx.fillText(lines[i], 10, 10 + i * lineHeight);}
+    // Télécharger le PNG
+    var link = document.createElement("a");
+    link.download = getTimestampName("dessin", "png");
+    link.href = canvas.toDataURL("image/png");
+    link.click();
 }
 /* STARTUP */
 window.onload = function() {
