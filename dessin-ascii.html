@@ -1341,11 +1341,11 @@ function hideloupe() {
 }
 /* PARTAGER */
 function shareDrawing() {
+    var title = document.getElementById("shareTitle").value.trim();
     if (!navigator.share) {
         alert("Le partage n'est pas disponible sur ce navigateur.");
         return;
     }
-    var title = document.getElementById("shareTitle").value.trim();
     if (!title) {
         title = "dessin";
     }
@@ -1361,6 +1361,8 @@ function shareDrawing() {
 }
 /* EXPORT PNG */
 function downloadPNG() {
+    var title = document.getElementById("shareTitle").value.trim();
+    if (!title) {title = "dessin";}
     var lines = view.value.split("\n");
     var fontSize = parseInt(window.getComputedStyle(view).fontSize);
     var fontFamily = "monospace";
@@ -1388,7 +1390,7 @@ function downloadPNG() {
     for (var i = 0; i < lines.length; i++) {ctx.fillText(lines[i], 10, 10 + i * lineHeight);}
     // Télécharger le PNG
     var link = document.createElement("a");
-    link.download = getTimestampName("dessin", "png");
+    link.download = title
     link.href = canvas.toDataURL("image/png");
     link.click();
 }
