@@ -45,6 +45,7 @@
   user-select:none;
   position:relative;
 }
+.thumbnail.active {border:2px solid #33b5e5;}
 .thumbnail img {
   display:block;
   width:100%;
@@ -161,6 +162,7 @@ function afficherListe() {
     for (i = 0; i < frames.length; i++) {
         item = document.createElement("div");
         item.className = "thumbnail";
+        if (i === currentFrame) {item.className += " active";}
         img = creerMiniature(frames[i].canvas);
         item.appendChild(img);
         title = document.createElement("div");
@@ -262,6 +264,17 @@ function dessinerApercu() {
         "Image " + (currentFrame + 1) +
         " / " + frames.length +
         " - " + w + " × " + h + " pixels";
+    majMiniatureActive();
+}
+function majMiniatureActive() {
+  var items = document.querySelectorAll("#frames .thumbnail");
+  for (var i = 0; i < items.length; i++) {
+    if (i === currentFrame) {
+      items[i].classList.add("active");
+    } else {
+      items[i].classList.remove("active");
+    }
+  }
 }
 function demarrerApercu() {
     arreterApercu();
