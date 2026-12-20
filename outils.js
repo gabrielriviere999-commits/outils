@@ -40,7 +40,7 @@ var mapTextarea = {
     copyoutput: 'output',
     copyPopupResultText: 'popupResultText',
     copyCustomPlus: 'importCustomPlusText',
-    copyFancyCustomPlus: 'importFancyCustomPlusText',
+    copyGirderCustomPlus: 'importGirderCustomPlusText',
     copyjson: 'json',
     copyview: 'view',
     copyarbo: 'arbo'
@@ -96,7 +96,7 @@ setupDragDrop("view");
 setupDragDrop("textInput");
 setupDragDrop("json");
 setupDragDrop("importCustomPlusText");
-setupDragDrop("importFancyCustomPlusText");
+setupDragDrop("importGirderCustomPlusText");
 /* Sélecteur de fichiers importer textarea */
 function importTextareaFile(fileInputId, textareaId) {
     var file = document.getElementById(fileInputId);
