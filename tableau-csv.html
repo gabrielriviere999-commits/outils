@@ -7,7 +7,7 @@
 <link rel="icon" href="favicon.png" type="image/png">
 <link rel="stylesheet" href="outils.css">
 <style>
-#customPlusPanel input,#fancycustomPlusPanel input{width:30px;}
+#customPlusPanel input,#girdercustomPlusPanel input{width:30px;}
 </style>
 </head>
 <body>
@@ -51,35 +51,35 @@
   </div>
   </fieldset>
 </div>
-<div id="fancycustompluscontainer" style="display:none;">
+<div id="girdercustompluscontainer" style="display:none;">
   <fieldset style="width:fit-content;">
-  <legend>Fancy Custom Plus</legend>
-  <div id="fancycustomPlusPanel" style="line-height:1.8;">
+  <legend>Poutre Custom Plus</legend>
+  <div id="girdercustomPlusPanel" style="line-height:1.8;">
     <div>
-      TL: <input id="fcp_TL">
-      TR: <input id="fcp_TR">
+      TL: <input id="gcp_TL">
+      TR: <input id="gcp_TR">
     </div>
     <div>
-      BL: <input id="fcp_BL">
-      BR: <input id="fcp_BR">
+      BL: <input id="gcp_BL">
+      BR: <input id="gcp_BR">
     </div>
     <div style="margin-top:10px;">
-      V : <input id="fcp_V">
-      H : <input id="fcp_H">
-      hBorderHeader : <input id="fcp_H2">
+      V : <input id="gcp_V">
+      H : <input id="gcp_H">
+      hBorderHeader : <input id="gcp_H2">
     </div>
     <div style="margin-top:10px;">
-      SEP : <input id="fcp_SEP">
-      SEP_LEFT : <input id="fcp_SEP_LEFT">
-      SEP_RIGHT : <input id="fcp_SEP_RIGHT">
+      SEP : <input id="gcp_SEP">
+      SEP_LEFT : <input id="gcp_SEP_LEFT">
+      SEP_RIGHT : <input id="gcp_SEP_RIGHT">
     </div>
   </div>
-  <button onclick="exportFancyCustomPlus()">Exporter style</button>
-  <button onclick="showImportFancyCustomPlus()">Importer style</button>
-  <div id="importFancyCustomPlusBox" style="display:none;">
-    <textarea wrap="off" id="importFancyCustomPlusText" style="height:100px;"></textarea><br>
-    <button onclick="applyImportFancyCustomPlus()">Valider l'import</button>
-    <button id="copyFancyCustomPlus">Copier</button>
+  <button onclick="exportGirderCustomPlus()">Exporter style</button>
+  <button onclick="showImportGirderCustomPlus()">Importer style</button>
+  <div id="importGirderCustomPlusBox" style="display:none;">
+    <textarea wrap="off" id="importGirderCustomPlusText" style="height:100px;"></textarea><br>
+    <button onclick="applyImportGirderCustomPlus()">Valider l'import</button>
+    <button id="copyGirderCustomPlus">Copier</button>
   </div>
   </fieldset>
 </div>
@@ -95,10 +95,10 @@
       <option value="box">Box ├─</option>
       <option value="custom">Custom</option>
       <option value="custom_plus">Custom Plus</option>
-      <option value="fancy">Fancy //=\\||</option>
-      <option value="fancy_header">Fancy (en-tête)</option>
-      <option value="fancy_bubble">Fancy bubble o8(_)8O</option>
-      <option value="fancy_custom_plus">Fancy Custom Plus</option>
+      <option value="girder">Poutre //=\\||</option>
+      <option value="girder_header">Poutre (en-tête)</option>
+      <option value="girder_bubble">Poutre bulle o8(_)8O</option>
+      <option value="girder_custom_plus">Poutre Custom Plus</option>
     </optgroup>
     <optgroup label="Formats spéciaux">
       <option value="markdown">Markdown |-</option>
@@ -144,7 +144,7 @@
 <input type="file" id="tableFileInput">
 <br>
 <span id="unicodeboxdecalages" style="display:none;background:#00a;" maxlength="1">ⓘ Unicode et Box : risque de décalages élevés pour l'affichage du tableau notamment sur Android.</span>
-<span id="fancycsvconversion" style="display:none;background:#00a;" maxlength="1">ⓘ Conversion en CSV limitée à : Fancy, Fancy (en-tête), Fancy bubble, Fancy Custom Plus</span>
+<span id="girdercsvconversion" style="display:none;background:#00a;" maxlength="1">ⓘ Conversion en CSV limitée à : Poutre, Poutre (en-tête), Poutre bulle, Poutre Custom Plus</span>
 <script src="outils.js"></script>
 <script src="popup.js"></script>
 <script>
@@ -383,7 +383,7 @@ function saveState() {
     model: document.getElementById("model").value,
     customChar: document.getElementById("custom_char").value,
     custom_plus: style_custom_plus,
-    fancy_custom_plus: style_fancy_custom_plus
+    girder_custom_plus: style_girder_custom_plus
   };
   localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
 }
@@ -413,7 +413,7 @@ function applyImportCustomPlus() {
 function showImportCustomPlus() {
     document.getElementById("importCustomPlusBox").style.display = "block";
 }
-function asciiTable_fancy(rows, MAX_TABLE_WIDTH, S) {
+function asciiTable_girder(rows, MAX_TABLE_WIDTH, S) {
     if (!rows || !rows.length) return "";
     var TL=S.TL, TR=S.TR, BL=S.BL, BR=S.BR;
     var H=S.H, V=S.V, SEP=S.SEP;
@@ -498,7 +498,7 @@ function asciiTable_fancy(rows, MAX_TABLE_WIDTH, S) {
     out += bot + "\n";
     return out;
 }
-var style_fancy = {
+var style_girder = {
   TL: "//",
   TR: "\\\\",
   BL: "\\\\",
@@ -507,7 +507,7 @@ var style_fancy = {
   H: "=",
   SEP: "[]"
 };
-var style_fancy_header = {
+var style_girder_header = {
   TL: "//",
   TR: "\\\\",
   BL: "\\\\",
@@ -517,7 +517,7 @@ var style_fancy_header = {
   hBorderHeader: "=",
   SEP: "[]"
 };
-var style_fancy_bubble = {
+var style_girder_bubble = {
   TL: " o8",
   TR: "8o",
   BL: " O8",
@@ -529,7 +529,7 @@ var style_fancy_bubble = {
   SEP_LEFT: "(88",
   SEP_RIGHT: "88)"
 };
-var style_fancy_custom_plus = {
+var style_girder_custom_plus = {
   TL: "//",
   TR: "\\\\",
   BL: "\\\\",
@@ -541,26 +541,26 @@ var style_fancy_custom_plus = {
   SEP_LEFT: "|]",
   SEP_RIGHT: "[|"
 };
-var fancycustomPlusConfig = [
-  { key:"TL", id:"fcp_TL" },
-  { key:"TR", id:"fcp_TR" },
-  { key:"BL", id:"fcp_BL" },
-  { key:"BR", id:"fcp_BR" },
-  { key:"V",  id:"fcp_V"  },
-  { key:"H",  id:"fcp_H"  },
-  { key:"hBorderHeader", id:"fcp_H2" },
-  { key:"SEP", id:"fcp_SEP" },
-  { key:"SEP_LEFT", id:"fcp_SEP_LEFT" },
-  { key:"SEP_RIGHT", id:"fcp_SEP_RIGHT" }
+var girdercustomPlusConfig = [
+  { key:"TL", id:"gcp_TL" },
+  { key:"TR", id:"gcp_TR" },
+  { key:"BL", id:"gcp_BL" },
+  { key:"BR", id:"gcp_BR" },
+  { key:"V",  id:"gcp_V"  },
+  { key:"H",  id:"gcp_H"  },
+  { key:"hBorderHeader", id:"gcp_H2" },
+  { key:"SEP", id:"gcp_SEP" },
+  { key:"SEP_LEFT", id:"gcp_SEP_LEFT" },
+  { key:"SEP_RIGHT", id:"gcp_SEP_RIGHT" }
 ];
-function exportFancyCustomPlus() {
+function exportGirderCustomPlus() {
     exportStyle(styleSystems[1]);
 }
-function applyImportFancyCustomPlus() {
+function applyImportGirderCustomPlus() {
     importStyle(styleSystems[1]);
 }
-function showImportFancyCustomPlus() {
-    document.getElementById("importFancyCustomPlusBox").style.display = "block";
+function showImportGirderCustomPlus() {
+    document.getElementById("importGirderCustomPlusBox").style.display = "block";
 }
 var styleSystems = [
   {
@@ -572,12 +572,12 @@ var styleSystems = [
     importTextId: "importCustomPlusText"
   },
   {
-    name: "fancy_custom_plus",
-    style: style_fancy_custom_plus,
-    default: JSON.parse(JSON.stringify(style_fancy_custom_plus)),
-    config: fancycustomPlusConfig,
-    importBoxId: "importFancyCustomPlusBox",
-    importTextId: "importFancyCustomPlusText"
+    name: "girder_custom_plus",
+    style: style_girder_custom_plus,
+    default: JSON.parse(JSON.stringify(style_girder_custom_plus)),
+    config: girdercustomPlusConfig,
+    importBoxId: "importGirderCustomPlusBox",
+    importTextId: "importGirderCustomPlusText"
   }
 ];
 function bindStyleInput(system) {
@@ -649,10 +649,10 @@ function convertCore(rows) {
     if (model === "box") return asciiTable(rows, maxwidth, style_box);
     if (model === "custom") return asciiTable(rows, maxwidth, style_custom);
     if (model === "custom_plus") return asciiTable(rows, maxwidth, style_custom_plus);
-    if (model === "fancy") return asciiTable_fancy(rows, maxwidth, style_fancy);
-    if (model === "fancy_header") return asciiTable_fancy(rows, maxwidth, style_fancy_header);
-    if (model === "fancy_bubble") return asciiTable_fancy(rows, maxwidth, style_fancy_bubble);
-    if (model === "fancy_custom_plus") return asciiTable_fancy(rows, maxwidth, style_fancy_custom_plus);
+    if (model === "girder") return asciiTable_girder(rows, maxwidth, style_girder);
+    if (model === "girder_header") return asciiTable_girder(rows, maxwidth, style_girder_header);
+    if (model === "girder_bubble") return asciiTable_girder(rows, maxwidth, style_girder_bubble);
+    if (model === "girder_custom_plus") return asciiTable_girder(rows, maxwidth, style_girder_custom_plus);
     if (model === "markdown") return generateMarkdownTable(rows);
     if (model === "html") return tableToHTML(rows);
     if (model === "bbcode") return generateBBCodeTable(rows);
@@ -939,9 +939,9 @@ document.getElementById("tableFileInput").onchange = function () {
 function parseAnyTable(text) {
   text = String(text);
   var model = document.getElementById("model").value;
-  // Mode fancy strict
-  if (model === "fancy" || model === "fancy_header" || model === "fancy_bubble" || model === "fancy_custom_plus") {
-      return parseFancyTable(text);
+  // Mode girder strict
+  if (model === "girder" || model === "girder_header" || model === "girder_bubble" || model === "girder_custom_plus") {
+      return parseGirderTable(text);
   }
   // WikiTable
   if (text.indexOf("{|") !== -1 && text.indexOf("|}") !== -1)
@@ -1015,7 +1015,7 @@ function parseAsciiTable(text) {
   if (currentRow) rows.push(currentRow);
   return rows;
 }
-function parseFancyTable(text) {
+function parseGirderTable(text) {
     var lines = text.split(/\r?\n/);
     var rows = [];
     var currentRow = null;
@@ -1337,7 +1337,7 @@ function resetParams() {
   // Custom
   document.getElementById("custom_char").value = STORAGE_DEFAULTS.customChar;
   style_custom = JSON.parse(JSON.stringify(default_custom));
-  // Custom Plus + Fancy Custom Plus
+  // Custom Plus + Girder Custom Plus
   for (var i = 0; i < styleSystems.length; i++) {
     var system = styleSystems[i];
     for (var j = 0; j < system.config.length; j++) {
@@ -1359,11 +1359,11 @@ function updateOptionsVisibility() {
   // Caractère personnalisé
   document.getElementById("custom_char").style.display = (model === "custom") ? "" : "none";
   document.getElementById("custompluscontainer").style.display = (model === "custom_plus") ? "" : "none";
-  document.getElementById("fancycustompluscontainer").style.display = (model === "fancy_custom_plus") ? "" : "none";
+  document.getElementById("girdercustompluscontainer").style.display = (model === "girder_custom_plus") ? "" : "none";
   var showUnicodeBox = ["unicode", "box"];
   document.getElementById("unicodeboxdecalages").style.display = (showUnicodeBox.indexOf(model) !== -1) ? "" : "none";
-  var showFancy = ["fancy", "fancy_header", "fancy_bubble", "fancy_custom_plus"];
-  document.getElementById("fancycsvconversion").style.display = (showFancy.indexOf(model) !== -1) ? "" : "none";
+  var showGirder = ["girder", "girder_header", "girder_bubble", "girder_custom_plus"];
+  document.getElementById("girdercsvconversion").style.display = (showGirder.indexOf(model) !== -1) ? "" : "none";
   // Largeur max
   var noWidth = ["markdown", "html", "bbcode", "wikitable", "asciidoc", "orgmode", "latex", "json", "yaml"];
   document.getElementById("maxWidthContainer").style.display = (noWidth.indexOf(model) !== -1) ? "none" : "";
@@ -1385,7 +1385,7 @@ window.onload = function() {
     ? data.customChar
     : STORAGE_DEFAULTS.customChar;
   applyCustomChar(custom.value);
-  // Restaurer Custom Plus et Fancy Custom Plus
+  // Restaurer Custom Plus et Girder Custom Plus
   for (var i = 0; i < styleSystems.length; i++) {
     var system = styleSystems[i];
     var saved = data[system.name];
@@ -1456,12 +1456,12 @@ function applyURLParams() {
         el.value = params.custom_char;
         applyCustomChar(el.value);
     }
-    // Custom Plus et Fancy Custom Plus
+    // Custom Plus et Girder Custom Plus
     for (var s = 0; s < styleSystems.length; s++) {
         var system = styleSystems[s];
         for (var j = 0; j < system.config.length; j++) {
             var cfg = system.config[j];
-            // Les noms des paramètres URL sont les identifiants HTML : cp_TL, cp_V, fcp_SEP, etc.
+            // Les noms des paramètres URL sont les identifiants HTML : cp_TL, cp_V, gcp_SEP, etc.
             if (params[cfg.id] !== undefined) {
                 system.style[cfg.key] = params[cfg.id];
                 el = document.getElementById(cfg.id);
