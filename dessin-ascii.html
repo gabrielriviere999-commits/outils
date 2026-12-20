@@ -170,8 +170,7 @@ body.block-touch{touch-action:none;}
     <label><input type="radio" name="rectModeRadio" value="classic" checked>Classique +-|</label>
     <label><input type="radio" name="rectModeRadio" value="dotted">Pointillé .:</label>
     <label><input type="radio" name="rectModeRadio" value="rounded">Arrondi .-|</label>
-    <label><input type="radio" name="rectModeRadio" value="wavy">Ondulé ¤~¦</label>
-    <label><input type="radio" name="rectModeRadio" value="girder">Poutre /=\|</label><hr>
+    <label><input type="radio" name="rectModeRadio" value="wavy">Ondulé ¤~¦</label><hr>
     <button id="btnEllipse" data-action="setToolEllipse" style="width:85%">Ellipse</button>
     <input type="text" id="ellipseChar" value="o" maxlength="1">
     <hr><button data-action="closePopup">Fermer</button>
@@ -530,16 +529,6 @@ var RECT_STYLES = {
     bottom: "~",
     left: "¦",
     right: "¦"
-  },
-  girder: {
-    tl: "/",
-    tr: "\\",
-    bl: "\\",
-    br: "/",
-    top: "=",
-    bottom: "=",
-    left: "|",
-    right: "|"
   }
 };
 function drawRectangle(x1, y1, x2, y2, forcedStyle) {
