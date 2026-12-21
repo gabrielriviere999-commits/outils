@@ -97,7 +97,7 @@
       <option value="custom_plus">Custom Plus</option>
       <option value="girder">Poutre //=\\||</option>
       <option value="girder_header">Poutre (en-tête)</option>
-      <option value="girder_bubble">Poutre bulle o8(_)8O</option>
+      <option value="bubble">Bulle o8(_)8O</option>
       <option value="girder_custom_plus">Poutre Custom Plus</option>
     </optgroup>
     <optgroup label="Formats spéciaux">
@@ -144,7 +144,7 @@
 <input type="file" id="tableFileInput">
 <br>
 <span id="unicodeboxdecalages" style="display:none;background:#00a;" maxlength="1">ⓘ Unicode et Box : risque de décalages élevés pour l'affichage du tableau notamment sur Android.</span>
-<span id="girdercsvconversion" style="display:none;background:#00a;" maxlength="1">ⓘ Conversion en CSV limitée à : Poutre, Poutre (en-tête), Poutre bulle, Poutre Custom Plus</span>
+<span id="girdercsvconversion" style="display:none;background:#00a;" maxlength="1">ⓘ Conversion en CSV limitée à : Poutre, Poutre (en-tête), Bulle, Poutre Custom Plus</span>
 <script src="outils.js"></script>
 <script src="popup.js"></script>
 <script>
@@ -517,7 +517,7 @@ var style_girder_header = {
   hBorderHeader: "=",
   SEP: "[]"
 };
-var style_girder_bubble = {
+var style_bubble = {
   TL: " o8",
   TR: "8o",
   BL: " O8",
@@ -651,7 +651,7 @@ function convertCore(rows) {
     if (model === "custom_plus") return asciiTable(rows, maxwidth, style_custom_plus);
     if (model === "girder") return asciiTable_girder(rows, maxwidth, style_girder);
     if (model === "girder_header") return asciiTable_girder(rows, maxwidth, style_girder_header);
-    if (model === "girder_bubble") return asciiTable_girder(rows, maxwidth, style_girder_bubble);
+    if (model === "bubble") return asciiTable_girder(rows, maxwidth, style_bubble);
     if (model === "girder_custom_plus") return asciiTable_girder(rows, maxwidth, style_girder_custom_plus);
     if (model === "markdown") return generateMarkdownTable(rows);
     if (model === "html") return tableToHTML(rows);
@@ -940,7 +940,7 @@ function parseAnyTable(text) {
   text = String(text);
   var model = document.getElementById("model").value;
   // Mode girder strict
-  if (model === "girder" || model === "girder_header" || model === "girder_bubble" || model === "girder_custom_plus") {
+  if (model === "girder" || model === "girder_header" || model === "bubble" || model === "girder_custom_plus") {
       return parseGirderTable(text);
   }
   // WikiTable
@@ -1362,7 +1362,7 @@ function updateOptionsVisibility() {
   document.getElementById("girdercustompluscontainer").style.display = (model === "girder_custom_plus") ? "" : "none";
   var showUnicodeBox = ["unicode", "box"];
   document.getElementById("unicodeboxdecalages").style.display = (showUnicodeBox.indexOf(model) !== -1) ? "" : "none";
-  var showGirder = ["girder", "girder_header", "girder_bubble", "girder_custom_plus"];
+  var showGirder = ["girder", "girder_header", "bubble", "girder_custom_plus"];
   document.getElementById("girdercsvconversion").style.display = (showGirder.indexOf(model) !== -1) ? "" : "none";
   // Largeur max
   var noWidth = ["markdown", "html", "bbcode", "wikitable", "asciidoc", "orgmode", "latex", "json", "yaml"];
