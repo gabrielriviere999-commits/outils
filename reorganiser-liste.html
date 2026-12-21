@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Réorganiser liste</title>
+<link rel="icon" href="favicon.png" type="image/png">
+<link rel="stylesheet" href="outils.css">
+</head>
+<body>
+<h2>Réorganiser liste</h2>
+<div class="container">
+
+<div class="card">
+<h3>Entrée</h3>
+<textarea id="input" placeholder="Colle ta liste ici..." wrap="off"></textarea>
+<label>Éléments par ligne : <input type="number" id="nombre" value="10" min="1"></label>
+<button onclick="generer()">Appliquer</button>
+<button onclick="openHelpPopup()">?</button>
+  <div id="popupHelpContent" style="display:none">
+	<b class="titleb">Aide</b><hr class="titlehr">
+  Cet outil permet de changer le nombre d'éléments par ligne d'une liste (accolades ou crochets).<br>
+  Exemple pour obtenir 3 éléments par ligne :
+<pre>
+<b>Avant :</b>
+{
+{
+"A","B","C","D",
+"E","F","G","H",
+"I","J","K","L"
+},
+{
+"1","2","3","4","5","6","7","8",
+"9","10","11","12"
+}
+}
+
+<b>Après :</b>
+{
+{
+"A","B","C",
+"D","E","F",
+"G","H","I",
+"J","K","L"
+},
+{
+"1","2","3",
+"4","5","6",
+"7","8","9",
+"10","11","12"
+}
+}
+</pre>
+</div>
+</div>
+
+<div class="card">
+<h3>Résultat</h3>
+<textarea id="output" readonly wrap="off"></textarea><br>
+<button id="copyoutput">Copier</button>
+<div id="info"></div>
+</div>
+
+</div>
+<script src="outils.js"></script>
+<script src="popup.js"></script>
+<script>
+function openHelpPopup() {
+  var container = document.getElementById("popupHelpContent");
+  openPopup(container);
+}
+function generer() {
+    var input = document.getElementById("input").value;
+    var nombre = parseInt(document.getElementById("nombre").value, 10);
+    if (isNaN(nombre) || nombre < 1) {
+        nombre = 10;
+        document.getElementById("nombre").value = 10;
+    }
+    var sortie = [];
+    var total = 0;
+    var blocs = 0;
+    // Recherche de la fin d'un bloc
+    function trouverFin(texte, debut) {
+        var pile = [];
+        var guillemet = "";
+        var i;
+        var c;
+        for (i = debut; i < texte.length; i++) {
+            c = texte.charAt(i);
+            if (guillemet != "") {
+                if (c == "\\") {
+                    i++;
+                    continue;
+                }
+                if (c == guillemet) {guillemet = "";}
+                continue;
+            }
+            if (c == '"' || c == "'") {
+                guillemet = c;
+                continue;
+            }
+            if (c == "{" || c == "[") {
+                pile.push(c);
+            } else if (c == "}" || c == "]") {
+                pile.pop();
+                if (pile.length == 0) {return i;}
+            }
+        }
+        return -1;
+    }
+    // Séparation des éléments
+    function separerElements(texte) {
+        var elements = [];
+        var debut = 0;
+        var pile = [];
+        var guillemet = "";
+        var i;
+        var c;
+        var element;
+        for (i = 0; i < texte.length; i++) {
+            c = texte.charAt(i);
+            if (guillemet != "") {
+                if (c == "\\") {
+                    i++;
+                    continue;
+                }
+                if (c == guillemet) {guillemet = "";}
+                continue;
+            }
+            if (c == '"' || c == "'") {
+                guillemet = c;
+                continue;
+            }
+            if (c == "(" || c == "[" || c == "{") {
+                pile.push(c);
+                continue;
+            }
+            if (c == ")" || c == "]" || c == "}") {
+                pile.pop();
+                continue;
+            }
+            if (c == "," && pile.length == 0) {
+                element = texte.substring(debut, i).trim();
+                if (element != "") {elements.push(element);}
+                debut = i + 1;
+            }
+        }
+        element = texte.substring(debut).trim();
+        if (element != "") {elements.push(element);}
+        return elements;
+    }
+    // Recherche du bloc extérieur
+    var premier = input.search(/\S/);
+    if (premier < 0) {
+        document.getElementById("output").value = "";
+        document.getElementById("info").innerHTML = "0 blocs";
+        return;
+    }
+    var ouvertureExterieure = input.charAt(premier);
+    if (ouvertureExterieure != "{" && ouvertureExterieure != "[") {
+        document.getElementById("output").value = input;
+        return;
+    }
+    var finExterieure = trouverFin(input, premier);
+    if (finExterieure < 0) {
+        document.getElementById("output").value = input;
+        return;
+    }
+    // Lecture des blocs internes
+    var contenuExterieur = input.substring(premier + 1, finExterieure);
+    var i = 0;
+    var fin;
+    var ouverture;
+    var fermeture;
+    var contenu;
+    var elements;
+    var lignes;
+    var j;
+    var ligne;
+    while (i < contenuExterieur.length) {
+        var c = contenuExterieur.charAt(i);
+        // Ignorer les séparateurs
+        if (c == "," || /\s/.test(c)) {
+            i++;
+            continue;
+        }
+        // Détection d'un bloc
+        if (c == "{" || c == "[") {
+            ouverture = c;
+            fermeture = (c == "{") ? "}" : "]";
+            fin = trouverFin(contenuExterieur, i);
+            if (fin < 0) {break;}
+            contenu = contenuExterieur.substring(i + 1, fin);
+            // Extraction des éléments
+            elements = separerElements(contenu);
+            lignes = [];
+            total += elements.length;
+            // Reconstruction
+            for (j = 0; j < elements.length; j += nombre) {
+                ligne = elements.slice(j, j + nombre).join(",");
+                if (j + nombre < elements.length) {ligne += ",";}
+                lignes.push(ligne);
+            }
+            // Ajout du bloc
+            sortie.push(ouverture + "\n" + lignes.join("\n") + "\n" + fermeture);
+            blocs++;
+            i = fin + 1;
+        } else {
+            i++;
+        }
+    }
+    // Conservation de la structure extérieure
+    var fermetureExterieure = (ouvertureExterieure == "{") ? "}" : "]";
+    var resultat = input.substring(0, premier + 1) + "\n" + sortie.join(",\n") + "\n" + fermetureExterieure + input.substring(finExterieure + 1);
+    // Affichage
+    document.getElementById("output").value = resultat;
+    document.getElementById("info").innerHTML = blocs + " blocs - " + total + " éléments";
+}
+document.getElementById("nombre").onchange = generer;
+document.getElementById("input").oninput = generer;
+</script>
+</body>
+</html>
