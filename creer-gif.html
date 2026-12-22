@@ -337,8 +337,10 @@ function ouvrirGif(file) {
             var i, info, saved, c, ctx, imageData, f;
             var disposal, previousInfo = null, previousSaved = null;
             var decoded = [];
+            var delays = [];
             for (i = 0; i < gif.numFrames(); i++) {
                 info = gif.frameInfo(i);
+                delays.push(info.delay * 10);
                 if (previousInfo) {
                     disposal = previousInfo.disposal;
                     if (disposal === 2) {
@@ -363,6 +365,10 @@ function ouvrirGif(file) {
             if (!decoded.length) throw new Error("GIF vide");
             frames = decoded;
             currentFrame = 0;
+            // Restaurer la durée moyenne des images dans le champ
+            var totalDelay = 0;
+            for (i = 0; i < delays.length; i++) {totalDelay += delays[i];}
+            document.getElementById("delay").value = Math.round(totalDelay / delays.length);
             arreterApercu();
             afficherListe();
             message("GIF importé : " + decoded.length + " image(s), " + w + " × " + h + " pixels.");
