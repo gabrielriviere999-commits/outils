@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Base64 & chiffrement AES-256</title>
+<link rel="icon" href="favicon.png" type="image/png">
+<link rel="stylesheet" href="outils.css">
+<style>
+#passwordBox{display:none;}
+#password {
+  width:100%;
+  box-sizing:border-box;
+  padding:12px;
+}
+#status {
+  margin-top:12px;
+  display:none;
+}
+</style>
+</head>
+<body>
+<h2>Base64 & chiffrement AES-256</h2>
+<div class="container">
+  <div class="card">
+    <h3>Texte original (input)</h3>
+    <textarea id="input" placeholder="Saisissez votre texte ici..."></textarea><p></p>
+  </div>
+  <div class="card">
+    <h3>Résultat (output)</h3>
+    <textarea id="output" placeholder="Le résultat apparaîtra ici..."></textarea>
+    <button onclick="encoderBase64()">Encoder en Base64</button>
+    <button onclick="decoderBase64()">Décoder en Base64</button>
+    <button class="orange" onclick="afficherMotDePasse()">Chiffrer / Déchiffrer AES-256</button>
+    <div id="passwordBox">
+      <input type="password" id="password" placeholder="Mot de passe">
+      <button class="green" onclick="chiffrer()">Chiffrer</button>
+      <button class="red" onclick="dechiffrer()">Déchiffrer</button>
+      <button onclick="fermerMotDePasse()">Fermer</button>
+    </div>
+    <div id="status"></div><p></p>
+    <details><summary>Bibliothèque chiffrement</summary>
+      <a href="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.2.0/crypto-js.min.js">https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.2.0/crypto-js.min.js</a>
+    </details>
+    <script src="libs/base64-chiffrement-aes-256/crypto-js.min.js"></script>
+  </div>
+</div>
+<script>
+/* --- AFFICHAGE MESSAGE --- */
+function afficherMessage(message) {
+    var zone = document.getElementById("status");
+    zone.innerHTML = message;
+    zone.style.display = "block";
+}
+/* --- BASE64 ENCODAGE --- */
+function encoderBase64() {
+    try {
+        var texte = document.getElementById("input").value;
+        var resultat = CryptoJS.enc.Base64.stringify(CryptoJS.enc.Utf8.parse(texte));
+        document.getElementById("output").value = resultat;
+        afficherMessage("Encodage Base64 terminé.");
+    } catch (e) {afficherMessage("Erreur pendant l'encodage.");}
+}
+/* --- BASE64 DECODAGE --- */
+function decoderBase64() {
+    try {
+        var texte = document.getElementById("input").value;
+        var resultat = CryptoJS.enc.Utf8.stringify(CryptoJS.enc.Base64.parse(texte.replace(/\s/g, "")));
+        document.getElementById("output").value = resultat;
+        afficherMessage("Décodage Base64 terminé.");
+    } catch (e) {
+        afficherMessage("Texte Base64 invalide.");
+    }
+}
+/* --- FENETRE MOT DE PASSE --- */
+function afficherMotDePasse() {
+    document.getElementById("passwordBox").style.display = "block";
+    document.getElementById("password").value = "";
+}
+function fermerMotDePasse() {
+    document.getElementById("passwordBox").style.display = "none";
+    document.getElementById("password").value = "";
+}
+/* --- GENERATEUR ALEATOIRE SECURISE --- */
+function aleatoire(longueur) {
+    var valeurs = new Uint8Array(longueur);
+    if (window.crypto && window.crypto.getRandomValues) {
+        window.crypto.getRandomValues(valeurs);
+    } else {throw new Error("Generateur aleatoire securise indisponible");}
+    var mots = [];
+    var i;
+    for (i = 0; i < longueur; i++) {
+        mots[i >>> 2] = (mots[i >>> 2] || 0) | (valeurs[i] << (24 - (i % 4) * 8));
+    }
+    return CryptoJS.lib.WordArray.create(mots, longueur);
+}
+/* --- DERIVATION DES CLES PBKDF2 --- */
+function obtenirCles(motDePasse, sel) {
+    return CryptoJS.PBKDF2(CryptoJS.enc.Utf8.parse(motDePasse), sel,
+        {
+            keySize: 512 / 32,
+            iterations: 10000,
+            hasher: CryptoJS.algo.SHA1
+        }
+    );
+}
+/* --- CONCATENATION --- */
+function concatener(a, b) {
+    var resultat = a.clone();
+    resultat.concat(b);
+    return resultat;
+}
+/* --- COMPARAISON HMAC --- */
+function comparerHmac(a, b) {
+    var difference = 0;
+    var i;
+    if (a.sigBytes !== b.sigBytes) {return false;}
+    for (i = 0; i < a.sigBytes; i++) {
+        difference |= (
+            ((a.words[i >>> 2] || 0) ^
+            (b.words[i >>> 2] || 0)) >>
+            (24 - (i % 4) * 8)
+        ) & 255;
+    }
+    return difference === 0;
+}
+/* --- CHIFFREMENT AES-256
+   COMPATIBLE JAVA AES1: --- */
+function chiffrerTexte(texte, motDePasse) {
+    var sel = aleatoire(16);
+    var iv = aleatoire(16);
+    var cles = obtenirCles(motDePasse, sel);
+    var cleAES = CryptoJS.lib.WordArray.create(cles.words.slice(0, 8), 32);
+    var cleHmac = CryptoJS.lib.WordArray.create(cles.words.slice(8, 16), 32);
+    var chiffre = CryptoJS.AES.encrypt(
+        CryptoJS.enc.Utf8.parse(texte),
+        cleAES,
+        {
+            iv: iv,
+            mode: CryptoJS.mode.CBC,
+            padding: CryptoJS.pad.Pkcs7
+        }
+    );
+    var donnees = concatener(sel, concatener(iv, chiffre.ciphertext));
+    var signature = CryptoJS.HmacSHA256(donnees, cleHmac);
+    var resultat = concatener(donnees, signature);
+    return "AES1:" + CryptoJS.enc.Base64.stringify(resultat);
+}
+/* --- DECHIFFREMENT AES-256 --- */
+function dechiffrerTexte(texte, motDePasse) {
+    if (texte.substring(0, 5) !== "AES1:") {throw new Error("Format invalide");}
+    var donnees = CryptoJS.enc.Base64.parse(texte.substring(5).replace(/\s/g, ""));
+    if (donnees.sigBytes < 80) {throw new Error("Donnees invalides");}
+    var longueur = donnees.sigBytes;
+    // Sel : 16 octets
+    var sel = CryptoJS.lib.WordArray.create(donnees.words.slice(0, 4), 16);
+    // IV : 16 octets
+    var iv = CryptoJS.lib.WordArray.create(donnees.words.slice(4, 8), 16);
+    // Texte chiffre
+    var longueurChiffre = longueur - 64;
+    var chiffre = CryptoJS.lib.WordArray.create(donnees.words.slice(8, 8 + longueurChiffre / 4), longueurChiffre);
+    // Donnees signees : sel + IV + texte chiffre
+    var contenu = CryptoJS.lib.WordArray.create(donnees.words.slice(0, (longueur - 32) / 4), longueur - 32);
+    // Signature HMAC
+    var signature = CryptoJS.lib.WordArray.create(donnees.words.slice((longueur - 32) / 4), 32);
+    // Derivation des cles
+    var cles = obtenirCles(motDePasse, sel);
+    var cleAES = CryptoJS.lib.WordArray.create(cles.words.slice(0, 8), 32);
+    var cleHmac = CryptoJS.lib.WordArray.create(cles.words.slice(8, 16), 32);
+    // Verification HMAC
+    var signatureAttendue = CryptoJS.HmacSHA256(contenu, cleHmac);
+    if (!comparerHmac(signature, signatureAttendue)) {throw new Error("Mot de passe incorrect");}
+    // Dechiffrement AES
+    var resultat = CryptoJS.AES.decrypt({ciphertext: chiffre}, cleAES,
+        {
+            iv: iv,
+            mode: CryptoJS.mode.CBC,
+            padding: CryptoJS.pad.Pkcs7
+        }
+    );
+    return CryptoJS.enc.Utf8.stringify(resultat);
+}
+/* --- BOUTON CHIFFRER --- */
+function chiffrer() {
+    var texte = document.getElementById("input").value;
+    var mot = document.getElementById("password").value;
+    if (mot === "") {
+        afficherMessage("Entrez un mot de passe.");
+        return;
+    }
+    try {
+        var resultat = chiffrerTexte(texte, mot);
+        document.getElementById("output").value = resultat;
+        fermerMotDePasse();
+        afficherMessage("Chiffrement AES-256 terminé.");
+    } catch (e) {afficherMessage("Erreur de chiffrement : " + e.message);}
+}
+/* --- BOUTON DECHIFFRER --- */
+function dechiffrer() {
+    var texte = document.getElementById("input").value;
+    var mot = document.getElementById("password").value;
+    if (mot === "") {
+        afficherMessage("Entrez un mot de passe.");
+        return;
+    }
+    try {
+        var resultat = dechiffrerTexte(texte, mot);
+        document.getElementById("output").value = resultat;
+        fermerMotDePasse();
+        afficherMessage("Déchiffrement terminé.");
+    } catch (e) {afficherMessage("Mot de passe incorrect ou texte invalide.");}
+}
+</script>
+</body>
+</html>
