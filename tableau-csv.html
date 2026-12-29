@@ -103,10 +103,8 @@
     <optgroup label="Formats spéciaux">
       <option value="markdown">Markdown |-</option>
       <option value="html">HTML</option>
-      <option value="bbcode">BBCode</option>
       <option value="wikitable">Wikitable</option>
       <option value="asciidoc">AsciiDoc</option>
-      <option value="orgmode">Org‑mode</option>
       <option value="latex">LaTeX tabular</option>
     </optgroup>
   </select>
@@ -653,10 +651,8 @@ function convertCore(rows) {
     if (model === "girder_custom_plus") return asciiTable_girder(rows, maxwidth, style_girder_custom_plus);
     if (model === "markdown") return generateMarkdownTable(rows);
     if (model === "html") return tableToHTML(rows);
-    if (model === "bbcode") return generateBBCodeTable(rows);
     if (model === "wikitable") return generateWikiTable(rows);
     if (model === "asciidoc") return generateAsciiDoc(rows);
-    if (model === "orgmode") return generateOrgMode(rows);
     if (model === "latex") return generateLatexTabular(rows);
     return "";
 }
@@ -793,20 +789,6 @@ function escapeHTML(str) {
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;");
 }
-/* Conversion CSV → BBCode */
-function generateBBCodeTable(rows) {
-  var out = "[table]\n";
-  for (var r = 0; r < rows.length; r++) {
-    out += "[tr]";
-    for (var c = 0; c < rows[r].length; c++) {
-      var tag = (r === 0 ? "th" : "td");
-      out += "[" + tag + "]" + rows[r][c] + "[/" + tag + "]";
-    }
-    out += "[/tr]\n";
-  }
-  out += "[/table]";
-  return out;
-}
 /* Conversion CSV → WikiTable */
 function generateWikiTable(rows) {
   var out = "{| class=\"wikitable\"\n";
@@ -832,19 +814,6 @@ function generateAsciiDoc(rows) {
     out += "|" + rows[r].join("|") + "\n";
   }
   out += "|===";
-  return out;
-}
-/* Conversion CSV → Org‑mode */
-function generateOrgMode(rows) {
-  var out = "";
-  // ligne de header
-  out += "|" + rows[0].join("|") + "|\n";
-  // ligne de séparation
-  out += "|" + rows[0].map(function () { return "---"; }).join("+") + "|\n";
-  // lignes de données
-  for (var r = 1; r < rows.length; r++) {
-    out += "|" + rows[r].join("|") + "|\n";
-  }
   return out;
 }
 /* Conversion CSV → LaTeX tabular */
@@ -923,15 +892,9 @@ function parseAnyTable(text) {
   // HTML
   if (text.indexOf("<table") !== -1)
     return parseHTMLTable(text);
-  // BBCode
-  if (text.indexOf("[table]") !== -1)
-    return parseBBCodeTable(text);
   // AsciiDoc
   if (text.indexOf("|===") !== -1)
     return parseAsciiDoc(text);
-  // Org-mode
-  if (trim(text).indexOf("|") === 0 && text.indexOf("|---") !== -1)
-    return parseOrgMode(text);
   // LaTeX tabular
   if (text.indexOf("\\begin{tabular}") !== -1)
     return parseLatexTabular(text);
@@ -1114,53 +1077,6 @@ function parseHTMLTable(text) {
   }
   return rows;
 }
-function parseBBCodeTable(text) {
-  var rows = [];
-  var inside = false;
-  var current = null;
-  var lines = text.split(/\r?\n/);
-  for (var i = 0; i < lines.length; i++) {
-    var line = trim(lines[i]);
-    if (line === "[table]") {
-      inside = true;
-      continue;
-    }
-    if (line === "[/table]") {
-      inside = false;
-      continue;
-    }
-    if (!inside) continue;
-    // Cas 1 : [tr] seul sur la ligne
-    if (line === "[tr]") {
-      current = [];
-      continue;
-    }
-    // Cas 2 : ligne compacte [tr]...[/tr]
-    if (line.indexOf("[tr]") !== -1 && line.indexOf("[/tr]") !== -1) {
-      current = [];
-      var content = line.replace("[tr]", "").replace("[/tr]", "");
-      var parts = content.split(/\[td\]|\[th\]/);
-      for (var p = 1; p < parts.length; p++) {
-        var cell = parts[p].replace(/\[\/td\]|\[\/th\]/, "");
-        current.push(trim(cell));
-      }
-      rows.push(current);
-      current = null;
-      continue;
-    }
-    if (line === "[/tr]") {
-      if (current) rows.push(current);
-      current = null;
-      continue;
-    }
-    if (line.indexOf("[td]") === 0 || line.indexOf("[th]") === 0) {
-        var cell = line.replace(/\[td\]|\[th\]/, "")
-                       .replace(/\[\/td\]|\[\/th\]/, "");
-        current.push(trim(cell));
-    }
-  }
-  return rows;
-}
 function parseWikiTable(text) {
   var lines = text.split(/\r?\n/);
   var rows = [];
@@ -1208,21 +1124,6 @@ function parseAsciiDoc(text) {
     var parts = line.substring(1).split("|");
     var cells = [];
     for (var p = 0; p < parts.length; p++)
-      cells.push(trim(parts[p]));
-    rows.push(cells);
-  }
-  return rows;
-}
-function parseOrgMode(text) {
-  var lines = text.split(/\r?\n/);
-  var rows = [];
-  for (var i = 0; i < lines.length; i++) {
-    var line = trim(lines[i]);
-    if (line.indexOf("|") !== 0) continue;
-    if (line.indexOf("---") !== -1) continue;
-    var parts = line.split("|");
-    var cells = [];
-    for (var p = 1; p < parts.length - 1; p++)
       cells.push(trim(parts[p]));
     rows.push(cells);
   }
@@ -1307,7 +1208,7 @@ function updateOptionsVisibility() {
   var showGirder = ["girder", "girder_header", "bubble", "girder_custom_plus"];
   document.getElementById("girdercsvconversion").style.display = (showGirder.indexOf(model) !== -1) ? "" : "none";
   // Largeur max
-  var noWidth = ["markdown", "html", "bbcode", "wikitable", "asciidoc", "orgmode", "latex"];
+  var noWidth = ["markdown", "html", "wikitable", "asciidoc", "latex"];
   document.getElementById("maxWidthContainer").style.display = (noWidth.indexOf(model) !== -1) ? "none" : "";
 }
 /* Sauvegarde/Restauration */
