@@ -108,8 +108,6 @@
       <option value="asciidoc">AsciiDoc</option>
       <option value="orgmode">Org‑mode</option>
       <option value="latex">LaTeX tabular</option>
-      <option value="json">JSON array</option>
-      <option value="yaml">YAML list</option>
     </optgroup>
   </select>
   <input type="text" id="custom_char" style="display:none;" maxlength="1" value="#">
@@ -660,8 +658,6 @@ function convertCore(rows) {
     if (model === "asciidoc") return generateAsciiDoc(rows);
     if (model === "orgmode") return generateOrgMode(rows);
     if (model === "latex") return generateLatexTabular(rows);
-    if (model === "json") return generateJSONTable(rows);
-    if (model === "yaml") return generateYAMLTable(rows);
     return "";
 }
 function trim(str) {
@@ -862,28 +858,6 @@ function generateLatexTabular(rows) {
   out += "\\end{tabular}";
   return out;
 }
-/* Conversion CSV → JSON et YAML */
-function generateJSONTable(rows) {
-  var out = "[\n";
-  for (var r = 0; r < rows.length; r++) {
-    var arr = [];
-    for (var c = 0; c < rows[r].length; c++) {
-      arr.push(JSON.stringify(rows[r][c]));
-    }
-    out += "  [" + arr.join(", ") + "]";
-    if (r < rows.length - 1) out += ",";
-    out += "\n";
-  }
-  out += "]";
-  return out;
-}
-function generateYAMLTable(rows) {
-  var out = "";
-  for (var r = 0; r < rows.length; r++) {
-    out += "- [" + rows[r].join(", ") + "]\n";
-  }
-  return out.trim();
-}
 /* Output → input */
 function cleanRows(rows) {
     var out = [];
@@ -961,13 +935,6 @@ function parseAnyTable(text) {
   // LaTeX tabular
   if (text.indexOf("\\begin{tabular}") !== -1)
     return parseLatexTabular(text);
-  // JSON array
-  var t = trim(text);
-  if (t.charAt(0) === "[" && t.charAt(t.length - 1) === "]")
-    return parseJSONTable(text);
-  // YAML list
-  if (trim(text).indexOf("- ") === 0)
-    return parseYAMLTable(text);
   // Markdown
   if (text.indexOf("|") !== -1 && text.indexOf("+") === -1)
     return parseMarkdownTable(text);
@@ -1286,31 +1253,6 @@ function parseLatexTabular(text) {
   }
   return rows;
 }
-function parseJSONTable(text) {
-  try {
-    var arr = JSON.parse(text);
-    return Array.isArray(arr) ? arr : [];
-  } catch (e) {
-    return [];
-  }
-}
-function parseYAMLTable(text) {
-  var lines = text.split(/\r?\n/);
-  var rows = [];
-  for (var i = 0; i < lines.length; i++) {
-    var line = trim(lines[i]);
-    if (line.indexOf("-") !== 0) continue;
-    var inside = line.replace(/^- */, "").trim();
-    inside = inside.replace(/^\[/, "").replace(/\]$/, "");
-    var parts = inside.split(",");
-    var cells = [];
-    for (var p = 0; p < parts.length; p++) {
-      cells.push(trim(parts[p]));
-    }
-    rows.push(cells);
-  }
-  return rows;
-}
 /* Popup */
 function openHelpPopup() {
   var container = document.getElementById("popupHelpContent");
@@ -1365,7 +1307,7 @@ function updateOptionsVisibility() {
   var showGirder = ["girder", "girder_header", "bubble", "girder_custom_plus"];
   document.getElementById("girdercsvconversion").style.display = (showGirder.indexOf(model) !== -1) ? "" : "none";
   // Largeur max
-  var noWidth = ["markdown", "html", "bbcode", "wikitable", "asciidoc", "orgmode", "latex", "json", "yaml"];
+  var noWidth = ["markdown", "html", "bbcode", "wikitable", "asciidoc", "orgmode", "latex"];
   document.getElementById("maxWidthContainer").style.display = (noWidth.indexOf(model) !== -1) ? "none" : "";
 }
 /* Sauvegarde/Restauration */
